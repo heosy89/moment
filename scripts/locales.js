@@ -11,7 +11,8 @@ function help() {
     console.log();
     console.log('    list      show all authors in all locales');
     console.log('    mention   show all authors in all locales, ready to copy-paste in github issue');
-    console.log('    find-commenters #ID  finds all people that participated in a github conversation');
+    console.log('    find-commenters #ID [--repo owner/repo]  finds all people that participated in a github conversation');
+    console.log('                         --repo defaults to moment/moment');
 }
 
 function extract() {
@@ -57,13 +58,14 @@ function mention() {
     });
 }
 
-function findCommenters(postId) {
+function findCommenters(postId, repo) {
+    repo = repo || 'moment/moment';
 
     function fetchComments(page, callback) {
         var options = {
                 hostname: 'api.github.com',
                 port: 443,
-                path: '/repos/moment/moment/issues/' + postId + '/comments?page=' + page,
+                path: '/repos/' + repo + '/issues/' + postId + '/comments?page=' + page,
                 method: 'GET',
                 headers: {
                     'User-Agent': 'node script'
@@ -137,9 +139,15 @@ switch (args[0]) {
     case 'mention':
         mention();
         break;
-    case 'find-commenters':
-        findCommenters(args[1]);
+    case 'find-commenters': {
+        var repoArg = null;
+        var repoFlagIndex = args.indexOf('--repo');
+        if (repoFlagIndex !== -1 && args[repoFlagIndex + 1]) {
+            repoArg = args[repoFlagIndex + 1];
+        }
+        findCommenters(args[1], repoArg);
         break;
+    }
     default:
         console.log('unknown argument', args[0]);
         break;
